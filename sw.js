@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vi-chi-tieu-v3';
+const CACHE_NAME = 'vi-chi-tieu-v4';
 const APP_SHELL = [
   './',
   './index.html',
@@ -28,6 +28,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Network-first for HTML/navigation and manifest so updates on GitHub Pages apply immediately
+  const isHtmlOrManifest =
+    event.request.mode === 'navigate' ||
+    url.pathname.endsWith('/') ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('manifest.json');
+
+  if (isHtmlOrManifest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for static icons/screenshots
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
@@ -38,7 +61,7 @@ self.addEventListener('fetch', (event) => {
         const clone = response.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         return response;
-      }).catch(() => caches.match('./index.html'));
+      });
     })
   );
 });
