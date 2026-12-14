@@ -137,7 +137,18 @@
           <i data-lucide="chevron-right" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="save-status-badge" class="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg font-medium flex items-center gap-1">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+          <span id="save-status-text">Đã lưu tự động</span>
+        </span>
+        <button type="button" id="btn-backup-json" class="text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-1" title="Tải file sao lưu JSON">
+          <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i> Sao lưu
+        </button>
+        <button type="button" id="btn-restore-json" class="text-xs font-medium text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-1" title="Khôi phục từ file JSON">
+          <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i> Khôi phục
+        </button>
+        <input type="file" id="input-restore-json" accept=".json,application/json" class="hidden" />
         <button type="button" id="btn-reset-demo" class="text-xs font-medium text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-1">
           <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Dữ liệu mẫu
         </button>
@@ -647,6 +658,9 @@
       selectedYear: new Date().getFullYear(),
       selectedMonth: new Date().getMonth() + 1,
       txModalType: 'expense',
+      updatedAt: 0,
+      lastEntry: { type: 'expense', category: 'food', walletId: 'w_cash' },
+      txDraft: null,
       data: getDemoData(),
     };
 
@@ -654,29 +668,117 @@
     let trendChart = null;
     let pendingConfirmCallback = null;
 
+    function buildSnapshot() {
+      return {
+        version: 2,
+        updatedAt: Date.now(),
+        ui: {
+          activeTab: state.activeTab,
+          selectedYear: state.selectedYear,
+          selectedMonth: state.selectedMonth,
+        },
+        lastEntry: state.lastEntry,
+        txDraft: state.txDraft,
+        data: state.data,
+      };
+    }
+
+    function applySnapshot(snap) {
+      if (!snap) return false;
+      // Support both v1 (direct data object) and v2 (wrapped snapshot)
+      const dataObj = snap.data && Array.isArray(snap.data.wallets) ? snap.data : snap;
+      if (!dataObj || !Array.isArray(dataObj.wallets) || !Array.isArray(dataObj.transactions)) return false;
+
+      if (!Array.isArray(dataObj.expenseCategories) || dataObj.expenseCategories.length === 0) {
+        dataObj.expenseCategories = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES));
+      }
+      state.data = dataObj;
+      state.updatedAt = snap.updatedAt || Date.now();
+
+      if (snap.ui) {
+        if (['dashboard', 'transactions', 'budgets', 'wallets'].includes(snap.ui.activeTab)) {
+          state.activeTab = snap.ui.activeTab;
+        }
+        if (snap.ui.selectedYear) state.selectedYear = Number(snap.ui.selectedYear);
+        if (snap.ui.selectedMonth) state.selectedMonth = Number(snap.ui.selectedMonth);
+      }
+      if (snap.lastEntry) state.lastEntry = snap.lastEntry;
+      if (snap.txDraft) state.txDraft = snap.txDraft;
+      return true;
+    }
+
+    function updateSaveStatusBadge(ts) {
+      const el = document.getElementById('save-status-text');
+      if (!el) return;
+      const d = ts ? new Date(ts) : new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      el.textContent = `Đã lưu • ${hh}:${mm}:${ss}`;
+    }
+
+    function openAppDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('No IDB'));
+        const req = indexedDB.open('viChiTieuDB', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('appState')) {
+            db.createObjectStore('appState');
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function writeToIndexedDB(snapshot) {
+      openAppDB().then((db) => {
+        const tx = db.transaction('appState', 'readwrite');
+        tx.objectStore('appState').put(snapshot, 'latest');
+      }).catch(() => {});
+    }
+
+    function restoreFromIndexedDBIfNewer() {
+      openAppDB().then((db) => {
+        const tx = db.transaction('appState', 'readonly');
+        const req = tx.objectStore('appState').get('latest');
+        req.onsuccess = () => {
+          const idbSnap = req.result;
+          if (idbSnap && (idbSnap.updatedAt || 0) > (state.updatedAt || 0)) {
+            if (applySnapshot(idbSnap)) {
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(idbSnap)); } catch (e) {}
+              renderAll();
+              updateSaveStatusBadge(idbSnap.updatedAt);
+            }
+          }
+        };
+      }).catch(() => {});
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.wallets) && Array.isArray(parsed.transactions)) {
-            if (!Array.isArray(parsed.expenseCategories) || parsed.expenseCategories.length === 0) {
-              parsed.expenseCategories = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES));
-            }
-            state.data = parsed;
-          }
+          applySnapshot(parsed);
         }
       } catch (e) {
-        // Fallback to in-memory demo data
+        // Fallback to in-memory / IndexedDB
       }
+      restoreFromIndexedDBIfNewer();
     }
 
     function saveState() {
+      const snapshot = buildSnapshot();
+      state.updatedAt = snapshot.updatedAt;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
       } catch (e) {
         // Ignore storage errors in restricted environments
       }
+      writeToIndexedDB(snapshot);
+      updateSaveStatusBadge(snapshot.updatedAt);
     }
 
     function showToast(message, type = 'success') {
@@ -1157,11 +1259,24 @@
       } else {
         document.getElementById('modal-tx-title').textContent = 'Thêm giao dịch mới';
         document.getElementById('tx-id').value = '';
-        setTxModalType('expense');
-        document.getElementById('tx-amount').value = '';
+        const draft = state.txDraft;
+        const last = state.lastEntry || {};
+        const useType = (draft && draft.type) || last.type || 'expense';
+        setTxModalType(useType);
+
+        const catSel = document.getElementById('tx-category');
+        const targetCat = (draft && draft.category) || last.category;
+        if (targetCat && [...catSel.options].some((o) => o.value === targetCat)) {
+          catSel.value = targetCat;
+        }
+        const targetWal = (draft && draft.walletId) || last.walletId;
+        if (targetWal && [...walletSelect.options].some((o) => o.value === targetWal)) {
+          walletSelect.value = targetWal;
+        }
+        document.getElementById('tx-amount').value = (draft && draft.amount) ? draft.amount : '';
         const today = new Date().toISOString().slice(0, 10);
-        document.getElementById('tx-date').value = today;
-        document.getElementById('tx-note').value = '';
+        document.getElementById('tx-date').value = (draft && draft.date) ? draft.date : today;
+        document.getElementById('tx-note').value = (draft && draft.note) ? draft.note : '';
       }
       openModal('modal-tx');
     }
@@ -1199,26 +1314,31 @@
       loadState();
       renderAll();
 
-      // Tab navigation
+      updateSaveStatusBadge(state.updatedAt);
+
+      // Tab navigation (persists active tab)
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.activeTab = btn.dataset.tab;
+          saveState();
           renderAll();
         });
       });
 
       document.getElementById('btn-see-all-tx').addEventListener('click', () => {
         state.activeTab = 'transactions';
+        saveState();
         renderAll();
       });
 
-      // Month controls
+      // Month controls (persists selected month)
       document.getElementById('btn-prev-month').addEventListener('click', () => {
         state.selectedMonth -= 1;
         if (state.selectedMonth < 1) {
           state.selectedMonth = 12;
           state.selectedYear -= 1;
         }
+        saveState();
         renderAll();
       });
 
@@ -1228,7 +1348,72 @@
           state.selectedMonth = 1;
           state.selectedYear += 1;
         }
+        saveState();
         renderAll();
+      });
+
+      // Backup & Restore JSON
+      document.getElementById('btn-backup-json').addEventListener('click', () => {
+        const snap = buildSnapshot();
+        const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `vi-chi-tieu-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống file sao lưu dữ liệu!');
+      });
+
+      document.getElementById('btn-restore-json').addEventListener('click', () => {
+        document.getElementById('input-restore-json').click();
+      });
+
+      document.getElementById('input-restore-json').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (applySnapshot(parsed)) {
+              saveState();
+              renderAll();
+              showToast('Đã khôi phục dữ liệu thành công!');
+            } else {
+              showToast('File sao lưu không hợp lệ.', 'error');
+            }
+          } catch (err) {
+            showToast('Không thể đọc file sao lưu.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Auto-save draft when typing in transaction form & flush on app background/exit
+      const captureTxDraft = () => {
+        if (document.getElementById('tx-id').value) return;
+        state.txDraft = {
+          type: state.txModalType,
+          amount: document.getElementById('tx-amount').value,
+          category: document.getElementById('tx-category').value,
+          walletId: document.getElementById('tx-wallet').value,
+          date: document.getElementById('tx-date').value,
+          note: document.getElementById('tx-note').value,
+        };
+        saveState();
+      };
+      ['tx-amount', 'tx-category', 'tx-wallet', 'tx-date', 'tx-note'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', captureTxDraft);
+        document.getElementById(id).addEventListener('change', captureTxDraft);
+      });
+
+      window.addEventListener('pagehide', saveState);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveState();
       });
 
       // Reset demo data
@@ -1289,6 +1474,12 @@
           state.data.transactions.push(payload);
           showToast('Đã thêm giao dịch mới!');
         }
+        state.lastEntry = {
+          type: payload.type,
+          category: payload.category,
+          walletId: payload.walletId,
+        };
+        state.txDraft = null;
         saveState();
         closeModal('modal-tx');
         renderAll();
