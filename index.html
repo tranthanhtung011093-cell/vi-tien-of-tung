@@ -87,6 +87,9 @@
         <button type="button" data-tab="budgets" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
           <i data-lucide="pie-chart" class="w-4 h-4"></i> Ngân sách
         </button>
+        <button type="button" data-tab="categories" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
+          <i data-lucide="tags" class="w-4 h-4"></i> Danh mục
+        </button>
         <button type="button" data-tab="wallets" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
           <i data-lucide="credit-card" class="w-4 h-4"></i> Ví tiền
         </button>
@@ -114,6 +117,10 @@
       <button type="button" data-tab="budgets" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
         <i data-lucide="pie-chart" class="w-4 h-4"></i>
         <span>Ngân sách</span>
+      </button>
+      <button type="button" data-tab="categories" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
+        <i data-lucide="tags" class="w-4 h-4"></i>
+        <span>Danh mục</span>
       </button>
       <button type="button" data-tab="wallets" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
         <i data-lucide="credit-card" class="w-4 h-4"></i>
@@ -314,6 +321,29 @@
       <div id="budget-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
+    <!-- TAB 5: CATEGORIES -->
+    <section id="view-categories" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Danh mục thu &amp; chi</h2>
+          <p class="text-xs text-slate-500">Tạo, chỉnh sửa tên, biểu tượng và màu sắc cho danh mục chi tiêu và thu nhập</p>
+        </div>
+        <button type="button" id="btn-add-category" class="px-3.5 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl flex items-center gap-1.5 transition-colors shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i> Thêm danh mục mới
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Danh mục Chi tiêu</h3>
+        <div id="cat-expense-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Danh mục Thu nhập</h3>
+        <div id="cat-income-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
     <!-- TAB 4: WALLETS -->
     <section id="view-wallets" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -367,7 +397,10 @@
 
         <!-- Category -->
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Danh mục</label>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-600">Danh mục</label>
+            <button type="button" id="btn-quick-new-cat" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">+ Tạo danh mục mới</button>
+          </div>
           <select id="tx-category" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
         </div>
 
@@ -443,19 +476,84 @@
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Màu sắc</label>
             <select id="budget-color-input" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="red">Đỏ</option>
               <option value="orange">Cam</option>
-              <option value="blue">Xanh dương</option>
-              <option value="pink">Hồng</option>
-              <option value="violet">Tím</option>
               <option value="yellow">Vàng</option>
-              <option value="emerald">Xanh ngọc</option>
-              <option value="slate">Xám</option>
+              <option value="emerald">Xanh lá</option>
+              <option value="blue">Xanh dương</option>
+              <option value="indigo">Chàm</option>
+              <option value="violet">Tím</option>
             </select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" data-close-modal="modal-budget" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Hủy</button>
           <button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Lưu mục</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Category -->
+  <div id="modal-category" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-cat-title" class="text-base font-bold text-slate-900">Thêm danh mục mới</h3>
+        <button type="button" data-close-modal="modal-category" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-category" class="space-y-4">
+        <input type="hidden" id="cat-id-input" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Loại danh mục</label>
+          <select id="cat-type-input" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="expense">Chi tiêu</option>
+            <option value="income">Thu nhập</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tên danh mục</label>
+          <input type="text" id="cat-name-input" required placeholder="VD: Tiền thưởng, Du lịch, Học phí..." class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Biểu tượng</label>
+            <select id="cat-icon-input" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="briefcase">Công việc</option>
+              <option value="gift">Quà / Thưởng</option>
+              <option value="coins">Tiền / Thu</option>
+              <option value="home">Nhà cửa</option>
+              <option value="trending-up">Đầu tư</option>
+              <option value="piggy-bank">Tiết kiệm</option>
+              <option value="heart">Từ thiện</option>
+              <option value="book-open">Phát triển</option>
+              <option value="coffee">Hưởng thụ</option>
+              <option value="utensils">Ăn uống</option>
+              <option value="shield">Dự phòng</option>
+              <option value="package">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Màu sắc (7 màu)</label>
+            <select id="cat-color-input" class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="red">Đỏ</option>
+              <option value="orange">Cam</option>
+              <option value="yellow">Vàng</option>
+              <option value="emerald">Xanh lá</option>
+              <option value="blue">Xanh dương</option>
+              <option value="indigo">Chàm</option>
+              <option value="violet">Tím</option>
+            </select>
+          </div>
+        </div>
+        <div id="cat-budget-wrap">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Hạn mức ngân sách tháng (VNĐ)</label>
+          <input type="text" inputmode="numeric" id="cat-budget-input" placeholder="0" class="money-input w-full px-3.5 py-2.5 text-sm font-semibold border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="modal-category" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">Hủy</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">Lưu danh mục</button>
         </div>
       </form>
     </div>
@@ -547,12 +645,14 @@
     const STORAGE_KEY = 'vi_chi_tieu_app_v1';
 
     const COLOR_PRESETS = {
+      red: { color: '#ef4444', bg: 'bg-red-50', text: 'text-red-600' },
       orange: { color: '#f97316', bg: 'bg-orange-50', text: 'text-orange-600' },
-      blue: { color: '#3b82f6', bg: 'bg-blue-50', text: 'text-blue-600' },
-      pink: { color: '#ec4899', bg: 'bg-pink-50', text: 'text-pink-600' },
-      violet: { color: '#8b5cf6', bg: 'bg-violet-50', text: 'text-violet-600' },
       yellow: { color: '#eab308', bg: 'bg-yellow-50', text: 'text-yellow-600' },
       emerald: { color: '#10b981', bg: 'bg-emerald-50', text: 'text-emerald-600' },
+      blue: { color: '#3b82f6', bg: 'bg-blue-50', text: 'text-blue-600' },
+      indigo: { color: '#6366f1', bg: 'bg-indigo-50', text: 'text-indigo-600' },
+      violet: { color: '#8b5cf6', bg: 'bg-violet-50', text: 'text-violet-600' },
+      pink: { color: '#ec4899', bg: 'bg-pink-50', text: 'text-pink-600' },
       slate: { color: '#64748b', bg: 'bg-slate-100', text: 'text-slate-600' },
     };
 
@@ -568,12 +668,12 @@
       { id: 'other_exp', name: 'Chi phí khác', colorKey: 'slate', color: '#64748b', bg: 'bg-slate-100', text: 'text-slate-600', icon: 'package' },
     ];
 
-    const INCOME_CATEGORIES = [
-      { id: 'salary', name: 'Lương', color: '#059669', bg: 'bg-emerald-50', text: 'text-emerald-600', icon: 'briefcase' },
-      { id: 'bonus', name: 'Thưởng', color: '#0ea5e9', bg: 'bg-sky-50', text: 'text-sky-600', icon: 'gift' },
-      { id: 'freelance', name: 'Thu nhập phụ', color: '#6366f1', bg: 'bg-indigo-50', text: 'text-indigo-600', icon: 'laptop' },
-      { id: 'invest', name: 'Đầu tư & Lãi', color: '#14b8a6', bg: 'bg-teal-50', text: 'text-teal-600', icon: 'trending-up' },
-      { id: 'other_inc', name: 'Thu khác', color: '#64748b', bg: 'bg-slate-100', text: 'text-slate-600', icon: 'coins' },
+    const DEFAULT_INCOME_CATEGORIES = [
+      { id: 'salary', name: 'Lương', colorKey: 'emerald', color: '#10b981', bg: 'bg-emerald-50', text: 'text-emerald-600', icon: 'briefcase' },
+      { id: 'bonus', name: 'Thưởng', colorKey: 'blue', color: '#3b82f6', bg: 'bg-blue-50', text: 'text-blue-600', icon: 'gift' },
+      { id: 'freelance', name: 'Thu nhập phụ', colorKey: 'indigo', color: '#6366f1', bg: 'bg-indigo-50', text: 'text-indigo-600', icon: 'laptop' },
+      { id: 'invest', name: 'Đầu tư & Lãi', colorKey: 'violet', color: '#8b5cf6', bg: 'bg-violet-50', text: 'text-violet-600', icon: 'trending-up' },
+      { id: 'other_inc', name: 'Thu khác', colorKey: 'orange', color: '#f97316', bg: 'bg-orange-50', text: 'text-orange-600', icon: 'coins' },
     ];
 
     function getExpenseCategories() {
@@ -582,8 +682,14 @@
         : DEFAULT_EXPENSE_CATEGORIES;
     }
 
+    function getIncomeCategories() {
+      return (state.data && Array.isArray(state.data.incomeCategories))
+        ? state.data.incomeCategories
+        : DEFAULT_INCOME_CATEGORIES;
+    }
+
     function getAllCategories() {
-      return [...getExpenseCategories(), ...INCOME_CATEGORIES];
+      return [...getExpenseCategories(), ...getIncomeCategories()];
     }
 
     function getCategoryMeta(id) {
@@ -647,6 +753,7 @@
         ],
         categorySchemaVersion: 2,
         expenseCategories: JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES)),
+        incomeCategories: JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES)),
         budgets: {
           housing: 3500000,
           invest_exp: 3000000,
@@ -716,11 +823,14 @@
         dataObj.expenseCategories = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES));
         dataObj.categorySchemaVersion = 2;
       }
+      if (!Array.isArray(dataObj.incomeCategories) || dataObj.incomeCategories.length === 0) {
+        dataObj.incomeCategories = JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES));
+      }
       state.data = dataObj;
       state.updatedAt = snap.updatedAt || Date.now();
 
       if (snap.ui) {
-        if (['dashboard', 'transactions', 'budgets', 'wallets'].includes(snap.ui.activeTab)) {
+        if (['dashboard', 'transactions', 'budgets', 'categories', 'wallets'].includes(snap.ui.activeTab)) {
           state.activeTab = snap.ui.activeTab;
         }
         if (snap.ui.selectedYear) state.selectedYear = Number(snap.ui.selectedYear);
@@ -877,7 +987,7 @@
         }
       });
 
-      ['dashboard', 'transactions', 'budgets', 'wallets'].forEach((tab) => {
+      ['dashboard', 'transactions', 'budgets', 'categories', 'wallets'].forEach((tab) => {
         const el = document.getElementById(`view-${tab}`);
         el.classList.toggle('hidden', tab !== state.activeTab);
       });
@@ -886,6 +996,7 @@
       renderDashboard();
       renderTransactionsTab();
       renderBudgetsTab();
+      renderCategoriesTab();
       renderWalletsTab();
       lucide.createIcons();
     }
@@ -1203,6 +1314,51 @@
       totalBar.className = `h-full rounded-full transition-all duration-300 ${totalSpent > totalLimit ? 'bg-rose-500' : 'bg-emerald-500'}`;
     }
 
+    function renderCategoriesTab() {
+      const renderGroup = (list, type) => list.map((cat) => {
+        const count = state.data.transactions.filter((t) => t.category === cat.id).length;
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
+                <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(cat.name)}</h4>
+                <p class="text-xs text-slate-500">${count} giao dịch</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-cat="${cat.id}" data-cat-type="${type}" class="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="Sửa danh mục">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              ${list.length > 1 ? `
+                <button type="button" data-delete-cat="${cat.id}" data-cat-type="${type}" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Xóa danh mục">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cat-expense-grid').innerHTML = renderGroup(getExpenseCategories(), 'expense');
+      document.getElementById('cat-income-grid').innerHTML = renderGroup(getIncomeCategories(), 'income');
+    }
+
+    function openCategoryModal(type = 'expense', cat = null) {
+      document.getElementById('modal-cat-title').textContent = cat ? 'Chỉnh sửa danh mục' : 'Thêm danh mục mới';
+      document.getElementById('cat-id-input').value = cat ? cat.id : '';
+      document.getElementById('cat-type-input').value = type;
+      document.getElementById('cat-type-input').disabled = Boolean(cat);
+      document.getElementById('cat-name-input').value = cat ? cat.name : '';
+      document.getElementById('cat-icon-input').value = (cat && cat.icon) || (type === 'income' ? 'briefcase' : 'package');
+      document.getElementById('cat-color-input').value = (cat && cat.colorKey) || 'emerald';
+      document.getElementById('cat-budget-wrap').classList.toggle('hidden', type !== 'expense');
+      document.getElementById('cat-budget-input').value = cat ? formatMoneyInput(state.data.budgets[cat.id] || 0) : formatMoneyInput(1000000);
+      openModal('modal-category');
+    }
+
     function renderWalletsTab() {
       const colorMap = {
         emerald: 'from-emerald-600 to-teal-700',
@@ -1263,8 +1419,22 @@
       }
 
       const catSelect = document.getElementById('tx-category');
-      const cats = type === 'expense' ? getExpenseCategories() : INCOME_CATEGORIES;
-      catSelect.innerHTML = cats.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if (type === 'expense') {
+        catSelect.innerHTML = getExpenseCategories()
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+      } else {
+        const incomeOpts = getIncomeCategories()
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+        const customOpts = getExpenseCategories()
+          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
+          .join('');
+        catSelect.innerHTML = `
+          <optgroup label="Danh mục đã tạo">${customOpts}</optgroup>
+          <optgroup label="Thu nhập mặc định">${incomeOpts}</optgroup>
+        `;
+      }
     }
 
     function openTxModal(tx = null) {
@@ -1546,6 +1716,95 @@
         }
       });
 
+      // Quick create category from Transaction modal
+      document.getElementById('btn-quick-new-cat').addEventListener('click', () => {
+        openCategoryModal(state.txModalType);
+      });
+
+      // Categories tab: Add / Edit / Delete
+      document.getElementById('btn-add-category').addEventListener('click', () => {
+        openCategoryModal('expense');
+      });
+
+      document.getElementById('cat-type-input').addEventListener('change', (e) => {
+        document.getElementById('cat-budget-wrap').classList.toggle('hidden', e.target.value !== 'expense');
+      });
+
+      document.getElementById('view-categories').addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-cat]');
+        const delBtn = e.target.closest('[data-delete-cat]');
+        if (editBtn) {
+          const id = editBtn.dataset.editCat;
+          const type = editBtn.dataset.catType;
+          const list = type === 'income' ? getIncomeCategories() : getExpenseCategories();
+          const cat = list.find((c) => c.id === id);
+          if (cat) openCategoryModal(type, cat);
+        } else if (delBtn) {
+          const id = delBtn.dataset.deleteCat;
+          const type = delBtn.dataset.catType;
+          const cat = getCategoryMeta(id);
+          openConfirm('Xóa danh mục', `Bạn có chắc muốn xóa danh mục "${cat.name}"? Các giao dịch cũ vẫn được giữ lại.`, () => {
+            if (type === 'income') {
+              state.data.incomeCategories = getIncomeCategories().filter((c) => c.id !== id);
+            } else {
+              state.data.expenseCategories = getExpenseCategories().filter((c) => c.id !== id);
+              delete state.data.budgets[id];
+            }
+            saveState();
+            renderAll();
+            showToast('Đã xóa danh mục.');
+          });
+        }
+      });
+
+      document.getElementById('form-category').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('cat-id-input').value;
+        const type = document.getElementById('cat-type-input').value;
+        const name = document.getElementById('cat-name-input').value.trim();
+        const icon = document.getElementById('cat-icon-input').value;
+        const colorKey = document.getElementById('cat-color-input').value;
+        const preset = COLOR_PRESETS[colorKey] || COLOR_PRESETS.emerald;
+        if (!name) return;
+
+        if (!Array.isArray(state.data.expenseCategories)) {
+          state.data.expenseCategories = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES));
+        }
+        if (!Array.isArray(state.data.incomeCategories)) {
+          state.data.incomeCategories = JSON.parse(JSON.stringify(DEFAULT_INCOME_CATEGORIES));
+        }
+
+        const list = type === 'income' ? state.data.incomeCategories : state.data.expenseCategories;
+        let savedId = id;
+
+        if (id) {
+          const idx = list.findIndex((c) => c.id === id);
+          if (idx !== -1) {
+            list[idx] = { ...list[idx], name, icon, colorKey, color: preset.color, bg: preset.bg, text: preset.text };
+          }
+          if (type === 'expense') {
+            state.data.budgets[id] = parseMoneyInput(document.getElementById('cat-budget-input').value);
+          }
+          showToast('Đã cập nhật danh mục!');
+        } else {
+          savedId = (type === 'income' ? 'inc_' : 'cat_') + Date.now();
+          list.push({ id: savedId, name, icon, colorKey, color: preset.color, bg: preset.bg, text: preset.text });
+          if (type === 'expense') {
+            state.data.budgets[savedId] = parseMoneyInput(document.getElementById('cat-budget-input').value);
+          }
+          showToast('Đã thêm danh mục mới!');
+        }
+
+        saveState();
+        closeModal('modal-category');
+        renderAll();
+        if (!document.getElementById('modal-tx').classList.contains('hidden')) {
+          setTxModalType(state.txModalType);
+          const sel = document.getElementById('tx-category');
+          if ([...sel.options].some((o) => o.value === savedId)) sel.value = savedId;
+        }
+      });
+
       // Budgets: Add / Edit / Delete / Quick-set
       document.getElementById('btn-add-budget').addEventListener('click', () => {
         document.getElementById('modal-budget-title').textContent = 'Thêm mục ngân sách mới';
@@ -1631,6 +1890,14 @@
           });
           state.data.budgets[newId] = limit;
           showToast('Đã thêm mục ngân sách mới!');
+          saveState();
+          closeModal('modal-budget');
+          renderAll();
+          if (!document.getElementById('modal-tx').classList.contains('hidden')) {
+            setTxModalType(state.txModalType);
+            document.getElementById('tx-category').value = newId;
+          }
+          return;
         }
         saveState();
         closeModal('modal-budget');
