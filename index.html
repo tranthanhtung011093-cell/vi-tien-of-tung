@@ -78,7 +78,10 @@
 
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl" aria-label="Điều hướng chính">
-        <button type="button" data-tab="dashboard" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+        <button type="button" data-tab="wallets" class="tab-btn active px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5">
+          <i data-lucide="credit-card" class="w-4 h-4"></i> Ví tiền
+        </button>
+        <button type="button" data-tab="dashboard" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Tổng quan
         </button>
         <button type="button" data-tab="transactions" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
@@ -89,9 +92,6 @@
         </button>
         <button type="button" data-tab="categories" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
           <i data-lucide="tags" class="w-4 h-4"></i> Danh mục
-        </button>
-        <button type="button" data-tab="wallets" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
-          <i data-lucide="credit-card" class="w-4 h-4"></i> Ví tiền
         </button>
       </nav>
 
@@ -106,7 +106,11 @@
 
     <!-- Mobile Navigation -->
     <div class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5 flex items-center justify-around">
-      <button type="button" data-tab="dashboard" class="tab-btn active flex-1 py-1.5 rounded-lg text-xs font-medium flex flex-col items-center gap-0.5">
+      <button type="button" data-tab="wallets" class="tab-btn active flex-1 py-1.5 rounded-lg text-xs font-medium flex flex-col items-center gap-0.5">
+        <i data-lucide="credit-card" class="w-4 h-4"></i>
+        <span>Ví tiền</span>
+      </button>
+      <button type="button" data-tab="dashboard" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
         <span>Tổng quan</span>
       </button>
@@ -121,10 +125,6 @@
       <button type="button" data-tab="categories" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
         <i data-lucide="tags" class="w-4 h-4"></i>
         <span>Danh mục</span>
-      </button>
-      <button type="button" data-tab="wallets" class="tab-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-600 flex flex-col items-center gap-0.5">
-        <i data-lucide="credit-card" class="w-4 h-4"></i>
-        <span>Ví tiền</span>
       </button>
     </div>
   </header>
@@ -165,7 +165,7 @@
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="space-y-6">
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng số dư</span>
@@ -177,38 +177,27 @@
           <p class="text-xs text-slate-500 mt-1">Tổng hợp tất cả các ví</p>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <button type="button" id="kpi-card-income" class="text-left bg-white border border-slate-200 hover:border-blue-300 hover:ring-2 hover:ring-blue-100 rounded-2xl p-5 shadow-sm transition-all cursor-pointer">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Thu nhập tháng</span>
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng thu nhập</span>
             <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
               <i data-lucide="trending-up" class="w-4 h-4"></i>
             </span>
           </div>
-          <div id="kpi-month-income" class="text-2xl font-bold text-blue-600">0 ₫</div>
-          <p id="kpi-month-income-count" class="text-xs text-slate-500 mt-1">0 khoản thu</p>
-        </div>
+          <div id="kpi-total-income" class="text-2xl font-bold text-blue-600">0 ₫</div>
+          <p id="kpi-total-income-count" class="text-xs text-blue-600/80 mt-1 flex items-center gap-1">0 khoản thu • Nhấn để xem chi tiết</p>
+        </button>
 
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <button type="button" id="kpi-card-expense" class="text-left bg-white border border-slate-200 hover:border-rose-300 hover:ring-2 hover:ring-rose-100 rounded-2xl p-5 shadow-sm transition-all cursor-pointer">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Chi tiêu tháng</span>
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng chi tiêu</span>
             <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
               <i data-lucide="trending-down" class="w-4 h-4"></i>
             </span>
           </div>
-          <div id="kpi-month-expense" class="text-2xl font-bold text-rose-600">0 ₫</div>
-          <p id="kpi-month-expense-count" class="text-xs text-slate-500 mt-1">0 khoản chi</p>
-        </div>
-
-        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Chênh lệch tháng</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="piggy-bank" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <div id="kpi-month-net" class="text-2xl font-bold text-slate-900">0 ₫</div>
-          <p id="kpi-savings-rate" class="text-xs text-slate-500 mt-1">Tỷ lệ tiết kiệm: 0%</p>
-        </div>
+          <div id="kpi-total-expense" class="text-2xl font-bold text-rose-600">0 ₫</div>
+          <p id="kpi-total-expense-count" class="text-xs text-rose-600/80 mt-1 flex items-center gap-1">0 khoản chi • Nhấn để xem chi tiết</p>
+        </button>
       </div>
 
       <!-- Charts Row -->
@@ -238,16 +227,7 @@
         </div>
       </div>
 
-      <!-- Recent Transactions -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-base font-semibold text-slate-800">Giao dịch gần đây</h2>
-          <button type="button" id="btn-see-all-tx" class="text-sm font-medium text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
-            Xem tất cả <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </button>
-        </div>
-        <div id="recent-tx-list" class="divide-y divide-slate-100"></div>
-      </div>
+
     </section>
 
     <!-- TAB 2: TRANSACTIONS -->
@@ -318,7 +298,15 @@
         </div>
       </div>
 
-      <div id="budget-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Ngân sách Chi tiêu</h3>
+        <div id="budget-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">Theo dõi Thu nhập theo danh mục</h3>
+        <div id="budget-income-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
     </section>
 
     <!-- TAB 5: CATEGORIES -->
@@ -626,6 +614,22 @@
     </div>
   </div>
 
+  <!-- MODAL: KPI Category Breakdown -->
+  <div id="modal-kpi-breakdown" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="kpi-breakdown-title" class="text-base font-bold text-slate-900">Chi tiết theo danh mục</h3>
+          <p id="kpi-breakdown-total" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" data-close-modal="modal-kpi-breakdown" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="kpi-breakdown-list" class="divide-y divide-slate-100 overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
   <!-- MODAL: Confirm Action -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
@@ -784,12 +788,13 @@
     }
 
     let state = {
-      activeTab: 'dashboard',
+      activeTab: 'wallets',
       selectedYear: new Date().getFullYear(),
       selectedMonth: new Date().getMonth() + 1,
       txModalType: 'expense',
       updatedAt: 0,
-      lastEntry: { type: 'expense', category: 'food', walletId: 'w_cash' },
+      isPersisted: false,
+      lastEntry: { type: 'expense', category: 'housing', walletId: 'w_cash' },
       txDraft: null,
       data: getDemoData(),
     };
@@ -848,7 +853,20 @@
       const hh = String(d.getHours()).padStart(2, '0');
       const mm = String(d.getMinutes()).padStart(2, '0');
       const ss = String(d.getSeconds()).padStart(2, '0');
-      el.textContent = `Đã lưu • ${hh}:${mm}:${ss}`;
+      el.textContent = state.isPersisted ? `Đã lưu (Bền vững) • ${hh}:${mm}:${ss}` : `Đã lưu • ${hh}:${mm}:${ss}`;
+    }
+
+    async function requestPersistentStorage() {
+      try {
+        if (navigator.storage && navigator.storage.persisted) {
+          let granted = await navigator.storage.persisted();
+          if (!granted && navigator.storage.persist) {
+            granted = await navigator.storage.persist();
+          }
+          state.isPersisted = Boolean(granted);
+          updateSaveStatusBadge(state.updatedAt);
+        }
+      } catch (e) {}
     }
 
     function openAppDB() {
@@ -1003,29 +1021,24 @@
 
     function renderDashboard() {
       const totalBalance = state.data.wallets.reduce((sum, w) => sum + getWalletBalance(w.id), 0);
-      const ym = getSelectedYM();
-      const monthTxs = state.data.transactions.filter((t) => t.date && t.date.startsWith(ym));
-      const incomes = monthTxs.filter((t) => t.type === 'income');
-      const expenses = monthTxs.filter((t) => t.type === 'expense');
-
-      const totalIncome = incomes.reduce((s, t) => s + Number(t.amount), 0);
-      const totalExpense = expenses.reduce((s, t) => s + Number(t.amount), 0);
-      const net = totalIncome - totalExpense;
-      const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
+      const allIncomes = state.data.transactions.filter((t) => t.type === 'income');
+      const allExpenses = state.data.transactions.filter((t) => t.type === 'expense');
+      const overallIncome = allIncomes.reduce((s, t) => s + Number(t.amount), 0);
+      const overallExpense = allExpenses.reduce((s, t) => s + Number(t.amount), 0);
 
       document.getElementById('kpi-total-balance').textContent = formatVND(totalBalance);
-      document.getElementById('kpi-month-income').textContent = formatVND(totalIncome);
-      document.getElementById('kpi-month-income-count').textContent = `${incomes.length} khoản thu`;
-      document.getElementById('kpi-month-expense').textContent = formatVND(totalExpense);
-      document.getElementById('kpi-month-expense-count').textContent = `${expenses.length} khoản chi`;
+      document.getElementById('kpi-total-income').textContent = formatVND(overallIncome);
+      document.getElementById('kpi-total-income-count').textContent = `${allIncomes.length} khoản thu • Nhấn xem theo danh mục`;
+      document.getElementById('kpi-total-expense').textContent = formatVND(overallExpense);
+      document.getElementById('kpi-total-expense-count').textContent = `${allExpenses.length} khoản chi • Nhấn xem theo danh mục`;
 
-      const netEl = document.getElementById('kpi-month-net');
-      netEl.textContent = (net >= 0 ? '+' : '') + formatVND(net);
-      netEl.className = `text-2xl font-bold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-      document.getElementById('kpi-savings-rate').textContent = `Tỷ lệ tiết kiệm: ${savingsRate}%`;
+      const ym = getSelectedYM();
+      const monthTxs = state.data.transactions.filter((t) => t.date && t.date.startsWith(ym));
+      const expenses = monthTxs.filter((t) => t.type === 'expense');
+      const monthExpenseTotal = expenses.reduce((s, t) => s + Number(t.amount), 0);
 
       // Category Chart
-      document.getElementById('chart-cat-total').textContent = `Tổng: ${formatVND(totalExpense)}`;
+      document.getElementById('chart-cat-total').textContent = `Tháng ${state.selectedMonth}: ${formatVND(monthExpenseTotal)}`;
       const catTotals = {};
       expenses.forEach((t) => {
         catTotals[t.category] = (catTotals[t.category] || 0) + Number(t.amount);
@@ -1137,16 +1150,63 @@
         },
       });
 
-      // Recent 5 transactions
-      const recent = [...state.data.transactions]
-        .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
-        .slice(0, 5);
-      const recentContainer = document.getElementById('recent-tx-list');
-      if (recent.length === 0) {
-        recentContainer.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">Chưa có giao dịch nào. Hãy nhấn "Thêm giao dịch" để bắt đầu.</div>`;
+
+    }
+
+    function openKpiBreakdown(type) {
+      const isIncome = type === 'income';
+      const txs = state.data.transactions.filter((t) => t.type === type);
+      const grandTotal = txs.reduce((s, t) => s + Number(t.amount), 0);
+
+      document.getElementById('kpi-breakdown-title').textContent = isIncome
+        ? 'Chi tiết Thu nhập theo danh mục'
+        : 'Chi tiết Chi tiêu theo danh mục';
+      document.getElementById('kpi-breakdown-total').textContent = `Tổng cộng: ${formatVND(grandTotal)} (${txs.length} giao dịch)`;
+
+      const grouped = {};
+      // Ensure all existing & created categories are represented if they have transactions, plus list all relevant categories
+      const baseCats = isIncome ? getIncomeCategories() : getExpenseCategories();
+      baseCats.forEach((c) => {
+        grouped[c.id] = { cat: c, amount: 0, count: 0 };
+      });
+      txs.forEach((t) => {
+        if (!grouped[t.category]) {
+          grouped[t.category] = { cat: getCategoryMeta(t.category), amount: 0, count: 0 };
+        }
+        grouped[t.category].amount += Number(t.amount);
+        grouped[t.category].count += 1;
+      });
+
+      const items = Object.values(grouped)
+        .filter((item) => item.amount > 0 || item.count > 0)
+        .sort((a, b) => b.amount - a.amount);
+
+      const container = document.getElementById('kpi-breakdown-list');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-sm text-slate-400">Chưa có giao dịch ${isIncome ? 'thu nhập' : 'chi tiêu'} nào.</div>`;
       } else {
-        recentContainer.innerHTML = recent.map((tx) => renderTxRow(tx, false)).join('');
+        container.innerHTML = items.map(({ cat, amount, count }) => {
+          const pct = grandTotal > 0 ? Math.round((amount / grandTotal) * 100) : 0;
+          return `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(cat.name)}</div>
+                  <div class="text-xs text-slate-500">${count} giao dịch • ${pct}%</div>
+                </div>
+              </div>
+              <div class="text-sm font-bold ${isIncome ? 'text-blue-600' : 'text-rose-600'} shrink-0">
+                ${isIncome ? '+' : '-'}${formatVND(amount)}
+              </div>
+            </div>
+          `;
+        }).join('');
       }
+      lucide.createIcons();
+      openModal('modal-kpi-breakdown');
     }
 
     function renderTxRow(tx, showActions = true) {
@@ -1312,6 +1372,45 @@
       const totalBar = document.getElementById('budget-total-bar');
       totalBar.style.width = `${totalPct}%`;
       totalBar.className = `h-full rounded-full transition-all duration-300 ${totalSpent > totalLimit ? 'bg-rose-500' : 'bg-emerald-500'}`;
+
+      // Render Income Categories in Budgets so newly created income categories & transactions stay linked
+      const monthIncomes = state.data.transactions.filter((t) => t.type === 'income' && t.date && t.date.startsWith(ym));
+      const incomeCats = getIncomeCategories();
+      const extraIncomeCats = expenseCats.filter((ec) => monthIncomes.some((t) => t.category === ec.id));
+      const allIncomeTracked = [...incomeCats, ...extraIncomeCats];
+
+      const incomeCardsHtml = allIncomeTracked.map((cat) => {
+        const target = Number(state.data.budgets[cat.id] || 0);
+        const earned = monthIncomes.filter((t) => t.category === cat.id).reduce((s, t) => s + Number(t.amount), 0);
+        const pct = target > 0 ? Math.min(100, Math.round((earned / target) * 100)) : (earned > 0 ? 100 : 0);
+        const rawPct = target > 0 ? Math.round((earned / target) * 100) : 0;
+        return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${cat.bg} ${cat.text} flex items-center justify-center shrink-0">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(cat.name)}</h3>
+                  <p class="text-xs text-slate-500">${target > 0 ? `Mục tiêu: ${formatVND(target)}` : 'Chưa đặt mục tiêu'}</p>
+                </div>
+              </div>
+              <button type="button" data-edit-budget="${cat.id}" data-budget-type="income" class="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Đặt mục tiêu">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-500 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-600">Đã thu: <strong class="text-blue-600">+${formatVND(earned)}</strong>${target > 0 ? ` (${rawPct}%)` : ''}</span>
+              <span class="text-slate-500">${monthIncomes.filter((t) => t.category === cat.id).length} khoản thu</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('budget-income-grid').innerHTML = incomeCardsHtml;
     }
 
     function renderCategoriesTab() {
@@ -1354,7 +1453,7 @@
       document.getElementById('cat-name-input').value = cat ? cat.name : '';
       document.getElementById('cat-icon-input').value = (cat && cat.icon) || (type === 'income' ? 'briefcase' : 'package');
       document.getElementById('cat-color-input').value = (cat && cat.colorKey) || 'emerald';
-      document.getElementById('cat-budget-wrap').classList.toggle('hidden', type !== 'expense');
+      document.getElementById('cat-budget-wrap').classList.remove('hidden');
       document.getElementById('cat-budget-input').value = cat ? formatMoneyInput(state.data.budgets[cat.id] || 0) : formatMoneyInput(1000000);
       openModal('modal-category');
     }
@@ -1527,11 +1626,9 @@
         });
       });
 
-      document.getElementById('btn-see-all-tx').addEventListener('click', () => {
-        state.activeTab = 'transactions';
-        saveState();
-        renderAll();
-      });
+      document.getElementById('kpi-card-income').addEventListener('click', () => openKpiBreakdown('income'));
+      document.getElementById('kpi-card-expense').addEventListener('click', () => openKpiBreakdown('expense'));
+      requestPersistentStorage();
 
       // Month controls (persists selected month)
       document.getElementById('btn-prev-month').addEventListener('click', () => {
@@ -1726,9 +1823,7 @@
         openCategoryModal('expense');
       });
 
-      document.getElementById('cat-type-input').addEventListener('change', (e) => {
-        document.getElementById('cat-budget-wrap').classList.toggle('hidden', e.target.value !== 'expense');
-      });
+
 
       document.getElementById('view-categories').addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-edit-cat]');
@@ -1782,16 +1877,12 @@
           if (idx !== -1) {
             list[idx] = { ...list[idx], name, icon, colorKey, color: preset.color, bg: preset.bg, text: preset.text };
           }
-          if (type === 'expense') {
-            state.data.budgets[id] = parseMoneyInput(document.getElementById('cat-budget-input').value);
-          }
+          state.data.budgets[id] = parseMoneyInput(document.getElementById('cat-budget-input').value);
           showToast('Đã cập nhật danh mục!');
         } else {
           savedId = (type === 'income' ? 'inc_' : 'cat_') + Date.now();
           list.push({ id: savedId, name, icon, colorKey, color: preset.color, bg: preset.bg, text: preset.text });
-          if (type === 'expense') {
-            state.data.budgets[savedId] = parseMoneyInput(document.getElementById('cat-budget-input').value);
-          }
+          state.data.budgets[savedId] = parseMoneyInput(document.getElementById('cat-budget-input').value);
           showToast('Đã thêm danh mục mới!');
         }
 
@@ -1822,7 +1913,7 @@
         });
       });
 
-      document.getElementById('budget-cards-grid').addEventListener('click', (e) => {
+      document.getElementById('view-budgets').addEventListener('click', (e) => {
         const editBtn = e.target.closest('[data-edit-budget]');
         const delBtn = e.target.closest('[data-delete-budget]');
         if (editBtn) {
